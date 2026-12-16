@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MYM Draw Game</title>
+  <style>
+    * { 
+      box-sizing: border-box; 
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+      padding: 8px;
+    }
+    .game-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      max-width: 600px;
+      width: 100%;
+      gap: 8px;
+    }
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      background: #1e293b;
+      padding: 8px 12px;
+      border-radius: 8px;
+      align-items: center;
+      gap: 6px;
+    }
+    .user-info-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      align-items: flex-start;
+    }
+    .badge {
+      background: #334155;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    #wordDisplay {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #38bdf8;
+      text-align: center;
+      flex: 1;
+      padding: 0 4px;
+      word-break: break-word;
+    }
+    #timerDisplay {
+      font-size: 18px;
+      font-weight: 700;
+      color: #f59e0b;
+      min-width: 36px;
+      text-align: right;
+    }
+    .top-controls-panel {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      background: #1e293b;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      gap: 8px;
+    }
+    .players-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      white-space: nowrap;
+      padding-bottom: 2px;
+    }
+    #hostControlsWrapper {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      width: 100%;
+      flex-wrap: wrap;
+    }
+    #hostControlsWrapper select, 
+    #hostControlsWrapper button {
+      flex: 1;
+      min-width: 80px;
+    }
+    #drawCanvas {
+      background: #ffffff;
+      border: 2px solid #334155;
+      border-radius: 8px;
+      touch-action: none;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 3 / 2;
+      display: block;
+    }
+    .chat-container {
+      width: 100%;
+      background: #1e293b;
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+    }
+    #chatMessages {
+      height: 95px;
+      overflow-y: auto;
+      background: #0f172a;
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 13px;
+      margin-bottom: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    #guessForm {
+      display: flex;
+      gap: 6px;
+    }
+    #guessInput {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #fff;
+      font-size: 14px;
+    }
+    .toolbar {
+      display: none;
+      gap: 8px;
+      align-items: center;
+      background: #1e293b;
+      padding: 8px 12px;
+      border-radius: 8px;
+      width: 100%;
+      justify-content: space-around;
+      font-size: 13px;
+    }
+    .toolbar input[type="color"] {
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      background: none;
+      padding: 0;
+    }
+    .toolbar input[type="range"] {
+      width: 80px;
+    }
+    button, select {
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: none;
+      background: #2563eb;
+      color: #ffffff;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      touch-action: manipulation;
+    }
+    select {
+      background: #334155;
+      border: 1px solid #475569;
+      outline: none;
+    }
+    button.secondary { background: #475569; }
+    button.danger { background: #dc2626; }
+    button.gold { background: #d97706; }
+    button.gold:hover { background: #b45309; }
+
+    /* Winner Podium Styles */
+    .podium-container {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 12px;
+      margin: 20px 0 10px 0;
+      height: 180px;
+    }
+    .podium-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 85px;
+    }
+    .podium-name {
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 80px;
+    }
+    .podium-score {
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+    .podium-box {
+      width: 100%;
+      border-radius: 8px 8px 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 800;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+    .first-place { height: 120px; background: linear-gradient(180deg, #f59e0b, #b45309); color: #fff; }
+    .second-place { height: 90px; background: linear-gradient(180deg, #94a3b8, #475569); color: #fff; }
+    .third-place { height: 65px; background: linear-gradient(180deg, #b45309, #78350f); color: #fff; }
+  </style>
+  <link rel="icon" href="data:,">
+</head>
+<body>
+
+<!-- Mobile PIN & Name Entry Modal -->
+<div id="joinModal" style="position: fixed; inset: 0; background: rgba(15, 23, 42, 0.95); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px;">
+  <div style="background: #1e293b; padding: 20px; border-radius: 12px; width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.5);">
+    <h2 style="margin: 0; text-align: center; color: #38bdf8; font-size: 18px;">Join MYM Draw</h2>
+    
+    <div>
+      <label style="font-size: 11px; color: #94a3b8; display: block; margin-bottom: 4px;">Your Name</label>
+      <input type="text" id="modalNameInput" placeholder="Enter your name" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 14px;" />
+    </div>
+
+    <div>
+      <label style="font-size: 11px; color: #94a3b8; display: block; margin-bottom: 4px;">Room PIN</label>
+      <input type="password" inputmode="numeric" id="modalPinInput" maxlength="6" placeholder="Enter PIN #" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #fff; letter-spacing: 3px; font-size: 14px;" />
+    </div>
+
+    <div id="pinError" style="color: #ef4444; font-size: 12px; display: none; text-align: center;">Incorrect PIN. Please try again.</div>
+
+    <button id="joinGameBtn" style="width: 100%; padding: 10px; background: #2563eb; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">Enter Game</button>
+  </div>
+</div>
+
+<!-- Host: QR Code Modal (players scan to join) -->
+<div id="qrModal" style="position: fixed; inset: 0; background: rgba(15, 23, 42, 0.96); display: none; align-items: center; justify-content: center; z-index: 10001; padding: 16px;">
+  <div style="background: #1e293b; padding: 20px; border-radius: 16px; width: 100%; max-width: 340px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;">
+    <h2 style="margin: 0; color: #38bdf8; font-size: 20px;">Scan to Join</h2>
+    <img id="qrImage" alt="QR code for the player link" width="240" height="240" style="background: #fff; padding: 10px; border-radius: 10px;" />
+    <div style="font-size: 13px; color: #94a3b8;">Room <strong id="qrRoom" style="color:#f8fafc;"></strong></div>
+    <div style="font-size: 28px; font-weight: 800; letter-spacing: 4px; color: #fbbf24;">PIN: <span id="qrPin">----</span></div>
+    <div id="qrLinkText" style="font-size: 11px; color: #64748b; word-break: break-all;"></div>
+    <button id="closeQrBtn" class="secondary" style="width: 100%;">Close</button>
+  </div>
+</div>
+
+<!-- Winner Podium Modal -->
+<div id="winnerModal" style="position: fixed; inset: 0; background: rgba(15, 23, 42, 0.96); display: none; align-items: center; justify-content: center; z-index: 10000; padding: 16px;">
+  <div style="background: #1e293b; padding: 24px; border-radius: 16px; width: 100%; max-width: 400px; display: flex; flex-direction: column; align-items: center; box-shadow: 0 10px 30px rgba(0,0,0,0.6); text-align: center;">
+    <h2 style="margin: 0; color: #fbbf24; font-size: 24px;">🏆 Game Over! 🏆</h2>
+    <p style="margin: 4px 0 12px 0; color: #94a3b8; font-size: 13px;">Top Players & Final Standings</p>
+
+    <!-- Podium Structure -->
+    <div class="podium-container" id="podiumArea">
+      <!-- 2nd Place -->
+      <div class="podium-col" id="col2nd">
+        <div class="podium-name" id="name2nd">-</div>
+        <div class="podium-score" id="score2nd">0 pts</div>
+        <div class="podium-box second-place">🥈</div>
+      </div>
+      <!-- 1st Place -->
+      <div class="podium-col" id="col1st">
+        <div class="podium-name" id="name1st" style="color: #fbbf24; font-size: 14px;">-</div>
+        <div class="podium-score" id="score1st">0 pts</div>
+        <div class="podium-box first-place">🥇</div>
+      </div>
+      <!-- 3rd Place -->
+      <div class="podium-col" id="col3rd">
+        <div class="podium-name" id="name3rd">-</div>
+        <div class="podium-score" id="score3rd">0 pts</div>
+        <div class="podium-box third-place">🥉</div>
+      </div>
+    </div>
+
+    <!-- Remaining Players Standings -->
+    <div id="fullLeaderboard" style="width: 100%; margin-top: 10px; font-size: 12px; color: #cbd5e1; max-height: 80px; overflow-y: auto;"></div>
+
+    <button id="closePodiumBtn" style="margin-top: 16px; width: 100%;" class="secondary">Back to Game</button>
+  </div>
+</div>
+
+<div class="game-container">
+  <!-- Header Bar -->
+  <div class="header-bar">
+    <div class="user-info-stack">
+      <div style="display: flex; gap: 4px;">
+        <span class="badge" id="roomBadge">Room: ...</span>
+        <span class="badge" id="playerBadge" style="background: #0284c7; color: #ffffff;">👤 ...</span>
+      </div>
+      <span class="badge" id="roleBadge" style="background: #1e1b4b; color: #a5b4fc; border: 1px solid #4338ca;">Role: Spectator</span>
+    </div>
+
+    <div id="wordDisplay">Waiting to start...</div>
+    <div id="timerDisplay">--</div>
+  </div>
+
+  <!-- Top Connected Players & Host Actions -->
+  <div class="top-controls-panel">
+    <div class="players-row">
+      <strong>Players:</strong>
+      <span id="playerListText" style="color: #38bdf8;">Loading...</span>
+    </div>
+
+    <div id="hostControlsWrapper" style="display: none;">
+      <select id="categorySelect">
+        <option value="all">🎲 All</option>
+        <option value="animals">🦁 Animals</option>
+        <option value="food">🍕 Food</option>
+        <option value="objects">📱 Objects</option>
+        <option value="places">🏕️ Places</option>
+        <option value="activities">⚽ Sports</option>
+      </select>
+      <button id="startRoundBtn">Start Round</button>
+      <button id="endRoundBtn" class="danger">End Round</button>
+      <button id="endGameBtn" class="gold">🏆 End Game</button>
+      <button id="shareLinkBtn" class="secondary">📤 Share Link</button>
+      <button id="showQrBtn" class="secondary">🔳 QR Code</button>
+    </div>
+  </div>
+
+  <!-- Drawing Canvas -->
+  <canvas id="drawCanvas" width="600" height="400"></canvas>
+
+  <!-- Live Guessing & Chat Box -->
+  <div class="chat-container">
+    <div id="chatMessages"></div>
+    <form id="guessForm">
+      <input type="text" id="guessInput" placeholder="Type your guess..." autocomplete="off" />
+      <button type="submit" id="sendGuessBtn">Guess</button>
+    </form>
+  </div>
+
+  <!-- Drawer Canvas Tools (Bottom) -->
+ <!-- Drawer Canvas Tools (Bottom) -->
+  <div class="toolbar" id="drawerToolbar">
+    <label style="display: flex; align-items: center; gap: 4px;">Color: <input type="color" id="brushColor" value="#000000" /></label>
+    <label style="display: flex; align-items: center; gap: 4px;">Size: <input type="range" id="brushSize" min="2" max="24" value="4" /></label>
+    <button class="secondary" id="undoBtn">↩ Undo</button>
+    <button class="secondary" id="clearBtn">Clear</button>
+  </div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { 
+    getDatabase, 
+    ref, 
+    push, 
+    set, 
+    get,
+    update, // <-- Add this
+    onValue, 
+    onChildAdded, 
+    remove, 
+    onDisconnect 
+  } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCsxq2W5DNNNI9UWRQ4Xu6TJyNbioxoJLU",
+    authDomain: "mymdraw-game.firebaseapp.com",
+    databaseURL: "https://mymdraw-game-default-rtdb.firebaseio.com",
+    projectId: "mymdraw-game",
+    storageBucket: "mymdraw-game.firebasestorage.app",
+    messagingSenderId: "818155364715",
+    appId: "1:818155364715:web:911907e96a2071909bac2e",
+    measurementId: "G-7XE159WRYH"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  // Host link: add &host=<HOST_KEY> to the room link, e.g.
+  //   https://mymdraw-game.web.app/?room=FAMILY&host=mym-7k4q
+  // Players use the link WITHOUT the host part. Change HOST_KEY to anything you like.
+  const HOST_KEY = "mym-7k4q";
+  // The room PIN is now created by the host on the host link and saved in the database.
+
+  const urlParams = new URLSearchParams(window.location.search);
+  let roomCode = urlParams.get("room") || "GAME1";
+  const isHost = urlParams.get("host") === HOST_KEY;
+  document.getElementById("roomBadge").textContent = `Room: ${roomCode}`;
+
+  let playerId = sessionStorage.getItem("mym_player_id");
+  if (!playerId) {
+    playerId = "user_" + Math.random().toString(36).substring(2, 8);
+    sessionStorage.setItem("mym_player_id", playerId);
+  }
+
+  // --- DATABASE REFERENCES ---
+  const roomRef = ref(db, `rooms/${roomCode}`);
+  const playersRef = ref(db, `rooms/${roomCode}/players`);
+  const myPlayerRef = ref(db, `rooms/${roomCode}/players/${playerId}`);
+  const strokesRef = ref(db, `rooms/${roomCode}/strokes`);
+  const roundStateRef = ref(db, `rooms/${roomCode}/roundState`);
+  const clearSignalRef = ref(db, `rooms/${roomCode}/clearSignal`);
+  const messagesRef = ref(db, `rooms/${roomCode}/messages`);
+  const podiumRef = ref(db, `rooms/${roomCode}/podiumTrigger`);
+  const pinRef = ref(db, `rooms/${roomCode}/pin`);
+
+  // --- DOM ELEMENTS ---
+  const joinModal = document.getElementById("joinModal");
+  const modalNameInput = document.getElementById("modalNameInput");
+  const modalPinInput = document.getElementById("modalPinInput");
+  const pinError = document.getElementById("pinError");
+  const joinGameBtn = document.getElementById("joinGameBtn");
+
+  const winnerModal = document.getElementById("winnerModal");
+  const closePodiumBtn = document.getElementById("closePodiumBtn");
+  const name1st = document.getElementById("name1st");
+  const score1st = document.getElementById("score1st");
+  const name2nd = document.getElementById("name2nd");
+  const score2nd = document.getElementById("score2nd");
+  const name3rd = document.getElementById("name3rd");
+  const score3rd = document.getElementById("score3rd");
+  const fullLeaderboard = document.getElementById("fullLeaderboard");
+
+  const canvas = document.getElementById("drawCanvas");
+  const ctx = canvas.getContext("2d");
+  const toolbar = document.getElementById("drawerToolbar");
+  const colorPicker = document.getElementById("brushColor");
+  const sizePicker = document.getElementById("brushSize");
+  const clearBtn = document.getElementById("clearBtn");
+  const hostControlsWrapper = document.getElementById("hostControlsWrapper");
+  const categorySelect = document.getElementById("categorySelect");
+  const startBtn = document.getElementById("startRoundBtn");
+  const endRoundBtn = document.getElementById("endRoundBtn");
+  const endGameBtn = document.getElementById("endGameBtn");
+  const wordDisplay = document.getElementById("wordDisplay");
+  const timerDisplay = document.getElementById("timerDisplay");
+  const roleBadge = document.getElementById("roleBadge");
+  const playerBadge = document.getElementById("playerBadge");
+  const playerListText = document.getElementById("playerListText");
+  const guessForm = document.getElementById("guessForm");
+  const guessInput = document.getElementById("guessInput");
+  const chatMessages = document.getElementById("chatMessages");
+
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  let isDrawing = false;
+  let isCurrentDrawer = false;
+  let prevPoint = null;
+  let timerInterval = null;
+  let currentRoundWord = "";
+  let hasGuessedCorrectly = false;
+  let playerPool = [];
+  let currentDrawerIndex = 0;
+
+  
+  // --- SOFT WEB AUDIO SYNTHESIZER ---
+  
+  // --- SOFT WEB AUDIO SYNTHESIZER ---
+
+
+  // --- SOFT WEB AUDIO SYNTHESIZER ---
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  let audioCtx = null;
+
+  function unlockAudio() {
+    try {
+      if (!audioCtx) {
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    } catch (e) {}
+
+    // Clean up listeners once unlocked
+    ['click', 'touchend', 'keydown'].forEach(evt => {
+      window.removeEventListener(evt, unlockAudio);
+    });
+  }
+
+  // Listen only for explicit completion gestures (click / touchend)
+  ['click', 'touchend', 'keydown'].forEach(evt => {
+    window.addEventListener(evt, unlockAudio, { once: true });
+  });
+
+  function playTone(freq, type = 'sine', duration = 0.15, gainVal = 0.1) {
+    if (!audioCtx || audioCtx.state !== 'running') return;
+
+    try {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    } catch (e) {}
+  }
+
+  const Sound = {
+    correct: () => {
+      playTone(523.25, 'sine', 0.1, 0.08); // C5
+      setTimeout(() => playTone(659.25, 'sine', 0.1, 0.08), 80); // E5
+      setTimeout(() => playTone(783.99, 'sine', 0.25, 0.09), 160); // G5
+    },
+    startRound: () => {
+      playTone(440, 'triangle', 0.1, 0.07);
+      setTimeout(() => playTone(880, 'triangle', 0.2, 0.08), 100);
+    },
+    tick: () => {
+      playTone(600, 'sine', 0.04, 0.03);
+    },
+    fanfare: () => {
+      [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+        setTimeout(() => playTone(freq, 'triangle', 0.3, 0.12), i * 140);
+      });
+    }
+  };
+
+  // --- CATEGORIES ---
+  const WORD_CATEGORIES = {
+    animals: ["elephant", "giraffe", "penguin", "butterfly", "dolphin", "kangaroo", "lion", "tiger", "octopus", "koala", "panda", "monkey", "crocodile", "flamingo", "peacock", "squirrel", "turtle", "owl", "rabbit", "whale"],
+    food: ["pizza", "ice cream", "pancake", "taco", "hamburger", "sushi", "watermelon", "cupcake", "donut", "french fries", "popcorn", "cookie", "hot dog", "strawberry", "pineapple", "sandwich", "spaghetti", "waffle"],
+    objects: ["bicycle", "guitar", "camera", "rocket", "telescope", "clock", "laptop", "headphones", "umbrella", "skateboard", "scissors", "flashlight", "backpack", "sunglasses", "drone", "key", "lightbulb", "compass"],
+    places: ["campfire", "lighthouse", "castle", "waterfall", "pyramid", "volcano", "island", "windmill", "igloo", "bridge", "cave", "circus", "barn", "stadium", "mountain", "airport", "forest"],
+    activities: ["kayaking", "football", "gardening", "fishing", "bowling", "skiing", "swimming", "dancing", "cooking", "skateboarding", "singing", "baking", "archery", "juggling", "hiking"]
+  };
+
+  // --- MODAL & PIN AUTHENTICATION ---
+  let playerName = sessionStorage.getItem("mym_player_name");
+  const hasEnteredPin = sessionStorage.getItem(`pin_verified_${roomCode}`);
+
+  // Host link: the PIN box becomes "Create Room PIN" (visible digits, so the host can see it)
+  if (isHost) {
+    document.querySelector("#joinModal h2").textContent = "Host MYM Draw";
+    modalPinInput.previousElementSibling.textContent = "Create Room PIN (4–6 digits)";
+    modalPinInput.placeholder = "e.g. 2468";
+    modalPinInput.type = "text";
+    joinGameBtn.textContent = "Open Room";
+  }
+
+  // If user has a valid verified session, skip modal; otherwise make sure it is visible
+  if (playerName && hasEnteredPin === "true") {
+    joinModal.style.display = "none";
+    initGameSession();
+  } else {
+    joinModal.style.display = "flex";
+  }
+
+  function showJoinError(msg) {
+    pinError.textContent = msg;
+    pinError.style.display = "block";
+  }
+
+  joinGameBtn.addEventListener("click", async () => {
+    unlockAudio(); // Unlocks audio using this click gesture
+
+    const enteredName = modalNameInput.value.trim();
+    const enteredPin = modalPinInput.value.trim();
+
+    if (!enteredName) {
+      showJoinError("Please enter your name.");
+      return;
+    }
+
+    if (isHost) {
+      // Host creates (or changes) the room PIN
+      if (!/^\d{4,6}$/.test(enteredPin)) {
+        showJoinError("Choose a PIN of 4 to 6 digits.");
+        return;
+      }
+      try {
+        await set(pinRef, enteredPin);
+      } catch (e) {
+        showJoinError("Couldn't save the PIN. Check your connection.");
+        return;
+      }
+    } else {
+      // Players must match the PIN the host created
+      let roomPin = null;
+      try {
+        const snap = await get(pinRef);
+        roomPin = snap.exists() ? String(snap.val()) : null;
+      } catch (e) {
+        showJoinError("Couldn't reach the game. Check your connection.");
+        return;
+      }
+      if (!roomPin) {
+        showJoinError("This room isn't open yet. Ask the host to open it.");
+        return;
+      }
+      if (enteredPin !== roomPin) {
+        showJoinError("Incorrect PIN. Ask the host for the code.");
+        return;
+      }
+    }
+
+    playerName = enteredName;
+    sessionStorage.setItem("mym_player_name", playerName);
+    sessionStorage.setItem(`pin_verified_${roomCode}`, "true");
+
+    joinModal.style.display = "none";
+    initGameSession();
+  });
+
+ function initGameSession() {
+    if (!playerName) return; // Guard clause against null
+
+    if (playerBadge) {
+      playerBadge.textContent = `👤 ${playerName}`;
+    }
+
+    // The host runs the game but doesn't play: not added to the player list,
+    // never chosen as drawer, no score, and can't guess.
+    if (!isHost) {
+      set(myPlayerRef, { id: playerId, name: playerName, score: 0 });
+      onDisconnect(myPlayerRef).remove();
+    } else {
+      guessInput.disabled = true;
+      guessInput.placeholder = "You're the host (you know the word)";
+    }
+
+    if (isHost && hostControlsWrapper) {
+      hostControlsWrapper.style.display = "flex";
+      roleBadge.textContent = "Role: ⭐ Host";
+      // Show the room PIN on the host's screen so they can tell players
+      onValue(pinRef, (snap) => {
+        const pin = snap.exists() ? snap.val() : "not set";
+        document.getElementById("roomBadge").textContent = `Room: ${roomCode} • PIN: ${pin}`;
+      });
+    }
+
+    window.addEventListener("beforeunload", () => {
+      remove(myPlayerRef);
+    });
+  }
+
+// --- DOM ELEMENT FOR UNDO ---
+  const undoBtn = document.getElementById("undoBtn");
+
+  // --- STROKE STATE TRACKING ---
+  let currentStrokeId = null;
+  let allStrokes = {}; // Stores all strokes locally for fast redraw on undo
+
+  // Normalized coordinates
+  function getNormalizedPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const clientX = e.clientX ?? (e.touches && e.touches[0]?.clientX);
+    const clientY = e.clientY ?? (e.touches && e.touches[0]?.clientY);
+    return {
+      x: (clientX - rect.left) / rect.width,
+      y: (clientY - rect.top) / rect.height
+    };
+  }
+
+  function drawSegment(from, to, color, size) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = size;
+    ctx.beginPath();
+    ctx.moveTo(from.x * canvas.width, from.y * canvas.height);
+    ctx.lineTo(to.x * canvas.width, to.y * canvas.height);
+    ctx.stroke();
+  }
+
+  function redrawEntireCanvas() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    Object.values(allStrokes).forEach((segment) => {
+      if (segment && segment.from && segment.to) {
+        drawSegment(segment.from, segment.to, segment.color, segment.size);
+      }
+    });
+  }
+
+  // Pointer & Touch Listeners
+  canvas.addEventListener("pointerdown", (e) => {
+    if (!isCurrentDrawer) return;
+    isDrawing = true;
+    prevPoint = getNormalizedPos(e);
+    // Assign a unique ID for this entire continuous line
+    currentStrokeId = "stroke_" + Date.now() + "_" + Math.random().toString(36).substring(2, 6);
+  });
+
+  canvas.addEventListener("pointermove", (e) => {
+    if (!isDrawing || !isCurrentDrawer || !prevPoint) return;
+    const currentPoint = getNormalizedPos(e);
+
+    const segment = {
+      strokeId: currentStrokeId,
+      from: prevPoint,
+      to: currentPoint,
+      color: colorPicker.value,
+      size: Number(sizePicker.value)
+    };
+
+    push(strokesRef, segment);
+    prevPoint = currentPoint;
+  });
+
+  const stopDrawing = () => { 
+    isDrawing = false; 
+    prevPoint = null; 
+    currentStrokeId = null;
+  };
+  canvas.addEventListener("pointerup", stopDrawing);
+  canvas.addEventListener("pointerleave", stopDrawing);
+  canvas.addEventListener("pointercancel", stopDrawing);
+
+  // Sync strokes real-time from Firebase
+  onValue(strokesRef, (snap) => {
+    allStrokes = snap.val() || {};
+    redrawEntireCanvas();
+  });
+
+  // --- UNDO ACTION ---
+  undoBtn.addEventListener("click", async () => {
+    if (!isCurrentDrawer) return;
+
+    const strokeEntries = Object.entries(allStrokes);
+    if (strokeEntries.length === 0) return;
+
+    // Find the last strokeId created
+    const lastStrokeId = strokeEntries[strokeEntries.length - 1][1].strokeId;
+
+    if (!lastStrokeId) {
+      // Fallback: Remove the single last segment if strokeId is missing
+      const lastKey = strokeEntries[strokeEntries.length - 1][0];
+      await remove(ref(db, `rooms/${roomCode}/strokes/${lastKey}`));
+      return;
+    }
+
+    // Collect and delete all line segments belonging to the last stroke
+    const updates = {};
+    for (const [key, val] of strokeEntries) {
+      if (val.strokeId === lastStrokeId) {
+        updates[key] = null; // Setting null deletes in Firebase Realtime DB
+      }
+    }
+
+    await set(strokesRef, Object.fromEntries(strokeEntries.filter(([_, val]) => val.strokeId !== lastStrokeId)));
+  });
+
+  // --- CLEAR CANVAS ACTION ---
+  clearBtn.addEventListener("click", async () => {
+    if (!isCurrentDrawer) return;
+    allStrokes = {};
+    await remove(strokesRef);
+    await set(clearSignalRef, Date.now());
+  });
+
+  onValue(clearSignalRef, () => {
+    allStrokes = {};
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  });
+
+  // --- PLAYER LIST & PODIUM CALCULATIONS ---
+  onValue(playersRef, (snap) => {
+    const val = snap.val() || {};
+    // Skip any broken/nameless entries (e.g. ghosts left by the old version)
+    playerPool = Object.values(val).filter(p => p && p.id && p.name);
+    playerListText.textContent = playerPool.map(p => `${p.name} (${p.score || 0} pts)`).join(" • ") || "None";
+  });
+
+  function getSelectedWord() {
+    const selectedCategory = categorySelect.value;
+    let pool = [];
+
+    if (selectedCategory === "all") {
+      pool = Object.values(WORD_CATEGORIES).flat();
+    } else if (WORD_CATEGORIES[selectedCategory]) {
+      pool = WORD_CATEGORIES[selectedCategory];
+    } else {
+      pool = WORD_CATEGORIES.animals;
+    }
+
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  // --- HOST: SHARE PLAYER LINK & QR CODE ---
+  // The player link never includes the host key.
+  const playerLink = `${location.origin}${location.pathname}?room=${encodeURIComponent(roomCode)}`;
+  let currentPin = "";
+  onValue(pinRef, (snap) => { currentPin = snap.exists() ? String(snap.val()) : ""; });
+
+  document.getElementById("shareLinkBtn").addEventListener("click", async () => {
+    const text = currentPin
+      ? `Join MYM Draw! Room ${roomCode}, PIN ${currentPin}`
+      : `Join MYM Draw! Room ${roomCode}`;
+    if (navigator.share) {
+      try { await navigator.share({ title: "MYM Draw", text, url: playerLink }); } catch (e) {}
+    } else {
+      try {
+        await navigator.clipboard.writeText(`${text}\n${playerLink}`);
+        alert("Player link copied. Paste it into a text or chat.");
+      } catch (e) {
+        prompt("Copy this player link:", playerLink);
+      }
+    }
+  });
+
+  const qrModal = document.getElementById("qrModal");
+  document.getElementById("showQrBtn").addEventListener("click", () => {
+    document.getElementById("qrImage").src =
+      "https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=0&data=" + encodeURIComponent(playerLink);
+    document.getElementById("qrRoom").textContent = roomCode;
+    document.getElementById("qrPin").textContent = currentPin || "not set";
+    document.getElementById("qrLinkText").textContent = playerLink;
+    qrModal.style.display = "flex";
+  });
+  document.getElementById("closeQrBtn").addEventListener("click", () => {
+    qrModal.style.display = "none";
+  });
+
+  // --- HOST CONTROLS ---
+  startBtn.addEventListener("click", async () => {
+    if (playerPool.length === 0) {
+      alert("No players have joined yet. Share the player link and PIN first.");
+      return;
+    }
+
+    const activeDrawer = playerPool[currentDrawerIndex % playerPool.length];
+    currentDrawerIndex++;
+
+    const chosenWord = getSelectedWord();
+
+    await remove(strokesRef);
+    await remove(messagesRef);
+    await remove(podiumRef); // <-- Clears the game-over trigger for everyone!
+    await set(clearSignalRef, Date.now());
+
+    await set(roundStateRef, {
+      status: "playing",
+      drawerId: activeDrawer.id,
+      drawerName: activeDrawer.name,
+      word: chosenWord,
+      category: categorySelect.value,
+      endTime: Date.now() + 60000
+    });
+  });
+
+  endRoundBtn.addEventListener("click", async () => {
+    await set(ref(db, `rooms/${roomCode}/roundState/endTime`), Date.now());
+  });
+
+  endGameBtn.addEventListener("click", async () => {
+    const confirmEnd = confirm("End the game and show the podium?");
+    if (!confirmEnd) return;
+
+    // 1. Send the podium trigger timestamp
+    await set(podiumRef, Date.now());
+
+    // 2. Clear canvas drawings and chat
+    await remove(strokesRef);
+    await remove(messagesRef);
+    await set(clearSignalRef, Date.now());
+
+    // 3. Reset the round back to lobby/waiting mode (NOT 'ended')
+    await set(roundStateRef, {
+      status: "waiting",
+      drawerId: "",
+      drawerName: "",
+      word: "",
+      endTime: 0
+    });
+
+    // 4. Reset all active players' scores back to 0 for the next game
+    //    (after the podium has been shown with the final scores)
+    const snapshot = await get(playersRef);
+    if (snapshot.exists()) {
+      const updates = {};
+      Object.keys(snapshot.val()).forEach((pId) => {
+        updates[`${pId}/score`] = 0;
+      });
+      await update(playersRef, updates);
+    }
+    currentDrawerIndex = 0;
+
+    // 5. Automatically clear the podium trigger from DB after 10 seconds
+    // so it doesn't trap new players who join later
+    setTimeout(async () => {
+      await remove(podiumRef);
+    }, 10000);
+  });
+
+  
+  // --- PODIUM MODAL SYNC ---
+onValue(podiumRef, (snap) => {
+    if (!snap.exists()) {
+      winnerModal.style.display = "none";
+      return;
+    }
+
+    const triggerTime = snap.val();
+    const isRecent = (Date.now() - triggerTime) < 15000; // Only pop up if triggered in the last 15s
+
+    // If it's old stale data, don't show the modal
+    if (!isRecent) {
+      winnerModal.style.display = "none";
+      return;
+    }
+
+    // Sort players descending by score
+    const sorted = [...playerPool].sort((a, b) => (b.score || 0) - (a.score || 0));
+
+    if (sorted[0]) {
+      name1st.textContent = sorted[0].name;
+      score1st.textContent = `${sorted[0].score || 0} pts`;
+    }
+    if (sorted[1]) {
+      name2nd.textContent = sorted[1].name;
+      score2nd.textContent = `${sorted[1].score || 0} pts`;
+    } else {
+      name2nd.textContent = "-";
+      score2nd.textContent = "";
+    }
+    if (sorted[2]) {
+      name3rd.textContent = sorted[2].name;
+      score3rd.textContent = `${sorted[2].score || 0} pts`;
+    } else {
+      name3rd.textContent = "-";
+      score3rd.textContent = "";
+    }
+
+    if (sorted.length > 3) {
+      const rest = sorted.slice(3).map((p, idx) => `#${idx + 4} ${p.name}: ${p.score || 0} pts`).join(" | ");
+      fullLeaderboard.innerHTML = `<strong>Runner Ups:</strong><br>${rest}`;
+    } else {
+      fullLeaderboard.innerHTML = "";
+    }
+
+    winnerModal.style.display = "flex";
+    Sound.fanfare();
+  });
+
+closePodiumBtn.textContent = isHost ? "Back to Game" : "Exit & Play Again";
+
+  closePodiumBtn.addEventListener("click", async () => {
+    // 1. Hide the Winner Modal immediately
+    winnerModal.style.display = "none";
+
+    // Host stays in control; no need to rejoin
+    if (isHost) return;
+
+    // 2. Remove player from active list in Firebase
+    try {
+      await remove(myPlayerRef);
+    } catch (e) {}
+
+    // 3. Clear session storage tokens
+    sessionStorage.removeItem("mym_player_id");
+    sessionStorage.removeItem("mym_player_name");
+    sessionStorage.removeItem(`pin_verified_${roomCode}`);
+
+    // 4. Reset input values on the join modal
+    modalNameInput.value = "";
+    modalPinInput.value = "";
+    pinError.style.display = "none";
+
+    // 5. Explicitly display the Join Modal so you can re-enter
+    joinModal.style.display = "flex";
+  });
+
+  // --- ROUND SYNCHRONIZATION ---
+  let lastPlayedRoundTime = null;
+
+  onValue(roundStateRef, (snap) => {
+    const state = snap.val();
+    if (!state || state.status !== "playing") {
+      // Back to lobby: reset everyone's screen
+      clearInterval(timerInterval);
+      isCurrentDrawer = false;
+      currentRoundWord = "";
+      toolbar.style.display = "none";
+      canvas.style.pointerEvents = "none";
+      wordDisplay.textContent = "Waiting to start...";
+      timerDisplay.textContent = "--";
+      guessInput.disabled = isHost;
+      guessInput.placeholder = isHost ? "You're the host (you know the word)" : "Type your guess...";
+      roleBadge.textContent = isHost ? "Role: ⭐ Host" : "Role: Spectator";
+      roleBadge.style.color = "#a5b4fc";
+      roleBadge.style.borderColor = "#4338ca";
+      return;
+    }
+
+    // Play chime on new round start
+    if (lastPlayedRoundTime !== state.endTime) {
+      lastPlayedRoundTime = state.endTime;
+      Sound.startRound();
+    }
+
+    currentRoundWord = state.word ? state.word.trim().toLowerCase() : "";
+    hasGuessedCorrectly = false;
+    isCurrentDrawer = !isHost && (state.drawerId === playerId);
+
+    if (isHost) {
+      // Host watches with the word visible
+      roleBadge.textContent = `Role: ⭐ Host (${state.drawerName} drawing)`;
+      roleBadge.style.color = "#fbbf24";
+      roleBadge.style.borderColor = "#d97706";
+      toolbar.style.display = "none";
+      canvas.style.pointerEvents = "none";
+      canvas.style.cursor = "default";
+      wordDisplay.textContent = `WORD: ${state.word.toUpperCase()}`;
+      guessInput.disabled = true;
+      guessInput.placeholder = "You're the host (you know the word)";
+    } else if (isCurrentDrawer) {
+      roleBadge.textContent = "Role: 🎨 Drawer";
+      roleBadge.style.color = "#34d399";
+      roleBadge.style.borderColor = "#059669";
+      toolbar.style.display = "flex";
+      canvas.style.pointerEvents = "auto";
+      canvas.style.cursor = "crosshair";
+      wordDisplay.textContent = `DRAW: ${state.word.toUpperCase()}`;
+      guessInput.disabled = true;
+      guessInput.placeholder = "You are drawing (cannot guess)";
+    } else {
+      roleBadge.textContent = `Role: 🔍 Guessing (${state.drawerName}'s turn)`;
+      roleBadge.style.color = "#38bdf8";
+      roleBadge.style.borderColor = "#0284c7";
+      toolbar.style.display = "none";
+      canvas.style.pointerEvents = "none";
+      canvas.style.cursor = "default";
+      wordDisplay.textContent = `WORD: ${state.word.replace(/[a-zA-Z]/g, "_ ")}`;
+      guessInput.disabled = false;
+      guessInput.placeholder = "Type your guess here...";
+    }
+
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      const remaining = Math.max(0, Math.ceil((state.endTime - Date.now()) / 1000));
+      timerDisplay.textContent = `${remaining}s`;
+
+      // Soft tick for the final 5 seconds
+      if (remaining <= 5 && remaining > 0) {
+        Sound.tick();
+      }
+
+      if (remaining <= 0) {
+        clearInterval(timerInterval);
+        timerDisplay.textContent = "0s";
+        wordDisplay.textContent = `Round Over! Word was: ${state.word.toUpperCase()}`;
+      }
+    }, 500);
+  });
+
+  // --- CHAT & LIVE GUESS SYSTEM ---
+  function renderChatMessage(sender, text, isCorrect = false) {
+    const msgEl = document.createElement("div");
+    if (isCorrect) {
+      msgEl.style.color = "#34d399";
+      msgEl.style.fontWeight = "bold";
+      msgEl.textContent = `🎉 ${sender} guessed the word!`;
+    } else {
+      const nameEl = document.createElement("span");
+      nameEl.style.color = "#94a3b8";
+      nameEl.textContent = `${sender}: `;
+      msgEl.appendChild(nameEl);
+      msgEl.appendChild(document.createTextNode(text));
+    }
+    chatMessages.appendChild(msgEl);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  onChildAdded(messagesRef, (snap) => {
+    const data = snap.val();
+    if (data) {
+      renderChatMessage(data.sender, data.text, data.isCorrect);
+      if (data.isCorrect) {
+        Sound.correct();
+      }
+    }
+  });
+
+  onValue(messagesRef, (snap) => {
+    if (!snap.exists()) {
+      chatMessages.innerHTML = "";
+    }
+  });
+
+  guessForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const guess = guessInput.value.trim();
+    if (!guess || isHost || isCurrentDrawer || hasGuessedCorrectly) return;
+
+    const isMatch = (guess.toLowerCase() === currentRoundWord);
+
+    if (isMatch) {
+      hasGuessedCorrectly = true;
+      guessInput.disabled = true;
+      guessInput.placeholder = "You guessed it! Waiting for next round...";
+
+      await push(messagesRef, {
+        sender: playerName,
+        text: "",
+        isCorrect: true,
+        timestamp: Date.now()
+      });
+
+      const myScoreSnap = await get(ref(db, `rooms/${roomCode}/players/${playerId}/score`));
+      const currentScore = myScoreSnap.val() || 0;
+      await set(ref(db, `rooms/${roomCode}/players/${playerId}/score`), currentScore + 100);
+    } else {
+      await push(messagesRef, {
+        sender: playerName,
+        text: guess,
+        isCorrect: false,
+        timestamp: Date.now()
+      });
+    }
+
+    guessInput.value = "";
+  });
+</script>
+
+</body>
+</html>
